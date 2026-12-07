@@ -1,0 +1,22 @@
+name: Hedging experiments
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'experiments/**'
+      - 'pricing.py'
+      - '.github/workflows/experiments.yml'
+jobs:
+  frequency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m experiments.frequency --paths 2000 --seed 42 --output frequency_results.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frequency-results
+          path: frequency_results.csv
