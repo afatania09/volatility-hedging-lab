@@ -104,11 +104,13 @@ def minimum_variance_stock_holding(delta, variance_greek, spot, rho, xi):
 
 
 def hedge_path(history, *, k=100., hedge_k=110., t=1., r=.03, implied=.2,
-               cost=0., max_contracts=5., min_variance_greek=.5, **model):
+               cost=0., max_contracts=5., min_variance_greek=.5, market_model=None, **model):
     """Return discounted P&L and discounted trading costs by strategy.
 
     Option hedge size is capped; if its variance Greek is too small, abstain
     from option hedging. Stock holdings neutralise the total portfolio delta.
+    If market_model is provided, premiums and option execution prices use
+    that model; hedge ratios use model. Spot and variance states are observed.
     Costs apply to hedge trades (opening, rebalancing and final stock sale);
     target acquisition and cash settlement at expiry have no modelled fee.
     """
@@ -124,8 +126,10 @@ def hedge_path(history, *, k=100., hedge_k=110., t=1., r=.03, implied=.2,
     for j,(s,v) in enumerate(history[:-1]):
         tau = t-j*dt
         target, hedge = quotes(s,v,tau,(k,hedge_k),r=r,**model)
+        market_target, market_hedge = (target,hedge) if market_model is None or market_model==model else quotes(
+            s,v,tau,(k,hedge_k),r=r,**market_model)
         if j == 0:
-            cash = dict.fromkeys(STRATEGIES, -target[0])
+            cash = dict.fromkeys(STRATEGIES, -market_target[0])
             holdings = {name:(0.,0.) for name in STRATEGIES}
         else:
             cash = {name:amount*math.exp(r*dt) for name,amount in cash.items()}
@@ -141,8 +145,8 @@ def hedge_path(history, *, k=100., hedge_k=110., t=1., r=.03, implied=.2,
         }
         for name,(stock,option) in positions.items():
             ds,do = stock-holdings[name][0],option-holdings[name][1]
-            fee = cost*(abs(ds)*s+abs(do)*hedge[0])
-            cash[name] -= ds*s+do*hedge[0]+fee
+            fee = cost*(abs(ds)*s+abs(do)*market_hedge[0])
+            cash[name] -= ds*s+do*market_hedge[0]+fee
             fees[name] += math.exp(-r*j*dt)*fee
         holdings = positions
     s = history[-1][0]

@@ -90,7 +90,7 @@ Initial experiments will use synthetic data. Historical market validation is sub
 
 ## Repository status
 
-The repository contains a standard-library pricing and hedging research prototype, with 29 automated numerical tests. The initial pilot compares fixed Black–Scholes delta, Heston partial delta, and Heston stock-plus-option delta/variance hedging on identical simulated paths. The extended experiment adds a minimum-variance stock hedge and independently specified fine simulation grid.
+The repository contains a standard-library pricing and hedging research prototype, with 34 automated numerical tests. The initial pilot compares fixed Black–Scholes delta, Heston partial delta, and Heston stock-plus-option delta/variance hedging on identical simulated paths. The extended experiment adds a minimum-variance stock hedge and independently specified fine simulation grid.
 
 ### Pilot result (28 December 2026)
 
@@ -128,7 +128,18 @@ The best tested rebalancing frequency was at the boundary (48); a true cost-opti
 python -m experiments.hedge_grid --paths 128 --seed 42
 ```
 
-Next: larger multi-seed runs, coupled simulation-grid convergence, wider frequency/cost grids, hedge-strike sensitivity and held-out parameter stress tests.
+### Model risk: stale parameter stress
+
+When market correlation shifts from -0.7 to +0.1, the stale
+stock-plus-option hedge's RMSE increased from 0.735 to 1.343
+(seed 42) and from 0.648 to 1.387 (seed 137), relative to the oracle.
+Nevertheless it retained lower sample RMSE than fixed BS in both
+runs. Execution uses true synthetic market quotes rather than stale
+model prices. See [full stress experiment](research/HESTON_MODEL_RISK.md).
+
+Next: larger multi-seed runs, coupled simulation-grid convergence,
+variance-state measurement noise, wider cost/frequency grids,
+hedge-strike sensitivity, P&L attribution and held-out learning.
 
 ---
 
