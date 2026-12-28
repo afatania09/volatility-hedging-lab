@@ -13,7 +13,7 @@ from heston import paths
 from heston_pricing import characteristic
 from pricing import price_greeks
 
-STRATEGIES = ("fixed_bs_delta", "heston_delta", "heston_delta_variance")
+STRATEGIES = ("fixed_bs_delta", "heston_delta", "heston_min_variance", "heston_delta_variance")
 
 
 def quotes(s, v, t, strikes, *, r=.03, kappa=2., theta=.04, xi=.3,
@@ -92,6 +92,17 @@ def quotes(s, v, t, strikes, *, r=.03, kappa=2., theta=.04, xi=.3,
     return result
 
 
+def minimum_variance_stock_holding(delta, variance_greek, spot, rho, xi):
+    """Instantaneous least-variance stock holding for a long Heston call.
+
+    Cov(dV,dS)/Var(dS) = V_S + rho*xi*V_v/S for positive variance;
+    at zero variance we use its continuous extension.
+    """
+    if not all(math.isfinite(x) for x in (delta,variance_greek,spot,rho,xi)) or spot<=0 or abs(rho)>1 or xi<0:
+        raise ValueError("Invalid minimum-variance inputs")
+    return -delta-rho*xi*variance_greek/spot
+
+
 def hedge_path(history, *, k=100., hedge_k=110., t=1., r=.03, implied=.2,
                cost=0., max_contracts=5., min_variance_greek=.5, **model):
     """Return discounted P&L and discounted trading costs by strategy.
@@ -124,6 +135,8 @@ def hedge_path(history, *, k=100., hedge_k=110., t=1., r=.03, implied=.2,
         positions = {
             "fixed_bs_delta": (-price_greeks(s,k,tau,r,implied)["delta"],0.),
             "heston_delta": (-target[1],0.),
+            "heston_min_variance": (minimum_variance_stock_holding(
+                target[1],target[2],s,model.get("rho",-.7),model.get("xi",.3)),0.),
             "heston_delta_variance": (-target[1]-q*hedge[1],q),
         }
         for name,(stock,option) in positions.items():

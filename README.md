@@ -90,7 +90,7 @@ Initial experiments will use synthetic data. Historical market validation is sub
 
 ## Repository status
 
-The repository contains a standard-library pricing and hedging research prototype, with 24 automated numerical tests. The latest milestone compares fixed Black–Scholes delta, Heston partial delta, and Heston stock-plus-option delta/variance hedging on identical simulated paths.
+The repository contains a standard-library pricing and hedging research prototype, with 29 automated numerical tests. The initial pilot compares fixed Black–Scholes delta, Heston partial delta, and Heston stock-plus-option delta/variance hedging on identical simulated paths. The extended experiment adds a minimum-variance stock hedge and independently specified fine simulation grid.
 
 ### Pilot result (28 December 2026)
 
@@ -110,7 +110,25 @@ python -m experiments.heston_variance_hedge --paths 128 --steps 24 --seed 42
 python -m research.implied_volatility_benchmark
 ```
 
-Next: larger multi-seed runs, separate simulation-grid convergence, hedge-strike and friction sensitivity, minimum-variance single-stock hedge, and held-out parameter stress tests.
+### Extended frequency and cost grid
+
+On 192-step Heston paths, with 48 hedge periods and 5 bp costs:
+
+| Strategy | RMSE (seed 42) | RMSE (seed 137) |
+| --- | ---: | ---: |
+| Fixed Black–Scholes delta | 1.614 | 1.691 |
+| Heston partial delta | 1.897 | 1.982 |
+| Heston minimum-variance stock hedge | 1.477 | 1.527 |
+| Heston delta + variance | 0.502 | 0.476 |
+
+See the [method and full cost/frequency grid](research/HESTON_FREQUENCY_GRID.md).
+The best tested rebalancing frequency was at the boundary (48); a true cost-optimal frequency is not established.
+
+```bash
+python -m experiments.hedge_grid --paths 128 --seed 42
+```
+
+Next: larger multi-seed runs, coupled simulation-grid convergence, wider frequency/cost grids, hedge-strike sensitivity and held-out parameter stress tests.
 
 ---
 
