@@ -19,4 +19,4 @@ Conventional Heston simulation and hedging; gamma/vega hedges; volatility risk p
 Reproducible seeded runs, unit tests, documented assumptions, convergence checks and experiment manifests. No claims of profitability or originality without evidence. Synthetic data initially; market-data validation subject to access and licensing.
 
 ## Status
-Research protocol established; implementation and experiments pending.
+Black–Scholes, self-financing GBM and Heston paths/pricing are implemented and tested. Initial frequency/cost experiments and the Heston stock-plus-option pilot are implemented. See [pilot results](research/HESTON_HEDGE_PILOT.md). Next gates: larger multi-seed grid, path discretisation convergence separate from hedge frequency, parameter misspecification, and minimum-variance delta baseline; then integrate attribution and evaluate held-out deep hedging.

@@ -5,6 +5,8 @@ on:
     paths:
       - 'experiments/**'
       - 'pricing.py'
+      - 'heston.py'
+      - 'heston_pricing.py'
       - '.github/workflows/experiments.yml'
 jobs:
   frequency:
@@ -20,3 +22,19 @@ jobs:
         with:
           name: frequency-results
           path: frequency_results.csv
+  heston-variance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        seed: [42, 137]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m experiments.heston_variance_hedge --paths 128 --steps 24 --seed ${{ matrix.seed }} --output heston_variance_results.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heston-variance-results-${{ matrix.seed }}
+          path: heston_variance_results.csv

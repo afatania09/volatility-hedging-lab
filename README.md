@@ -8,7 +8,7 @@
 
 ![Python](https://img.shields.io/badge/Language-Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Research](https://img.shields.io/badge/Research-Quantitative_Finance-243B53?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Early_Development-D97706?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Research_Prototype-2563EB?style=flat-square)
 
 [Research agenda](#research-agenda) · [Mathematical framework](#mathematical-framework) · [Roadmap](#development-roadmap) · [Research protocol](RESEARCH_PLAN.md)
 
@@ -63,12 +63,12 @@ Discrete hedging, transaction costs, jumps and changing implied volatility intro
 | Stage | Deliverable | Status |
 | :---: | :--- | :--- |
 | 00 | Research protocol and experimental design | Complete |
-| 01 | Black–Scholes pricing and analytical Greeks | Planned |
-| 02 | Self-financing Monte Carlo hedging engine | Planned |
-| 03 | Hedging frequency and model error experiments | Planned |
-| 04 | Transaction costs and optimal rebalancing | Planned |
-| 05 | Heston simulation and hedging comparison | Planned |
-| 06 | Volatility risk premium and P&L attribution | Planned |
+| 01 | Black–Scholes pricing and analytical Greeks | Benchmarked |
+| 02 | Self-financing Monte Carlo hedging engine | Implemented and tested |
+| 03 | Hedging frequency and model error experiments | Synthetic experiment implemented |
+| 04 | Transaction costs and optimal rebalancing | Cost grid implemented; optimisation pending |
+| 05 | Heston simulation and hedging comparison | Delta/variance hedge pilot validated |
+| 06 | Volatility risk premium and P&L attribution | Attribution and IV inversion prototypes; integration pending |
 | 07 | Deep hedging and out-of-sample evaluation | Planned |
 
 ## Experimental standards
@@ -90,7 +90,27 @@ Initial experiments will use synthetic data. Historical market validation is sub
 
 ## Repository status
 
-The [research protocol](RESEARCH_PLAN.md) is available. Numerical implementation, automated tests and experimental results are not yet available. No performance or profitability claims are made.
+The repository contains a standard-library pricing and hedging research prototype, with 24 automated numerical tests. The latest milestone compares fixed Black–Scholes delta, Heston partial delta, and Heston stock-plus-option delta/variance hedging on identical simulated paths.
+
+### Pilot result (28 December 2026)
+
+| Strategy | RMSE (seed 42) | RMSE (seed 137) |
+| --- | ---: | ---: |
+| Fixed Black–Scholes delta | 2.115 | 2.049 |
+| Heston partial delta | 2.358 | 2.380 |
+| Heston delta + variance | 0.684 | 0.673 |
+
+Two runs of 128 paths, 24 hedge steps/year, 5 bp transaction cost, identical one-year target call premiums and risk-neutral Heston dynamics. The stock-plus-option policy reduced RMSE by approximately 68% in both runs. This is a small synthetic oracle experiment, not evidence of trading profitability. [Method, caveats and full results](research/HESTON_HEDGE_PILOT.md).
+
+Run locally:
+
+```bash
+python -m unittest discover -s tests -v
+python -m experiments.heston_variance_hedge --paths 128 --steps 24 --seed 42
+python -m research.implied_volatility_benchmark
+```
+
+Next: larger multi-seed runs, separate simulation-grid convergence, hedge-strike and friction sensitivity, minimum-variance single-stock hedge, and held-out parameter stress tests.
 
 ---
 
